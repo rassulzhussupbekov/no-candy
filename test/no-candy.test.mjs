@@ -125,10 +125,10 @@ test('still stops the 18 that are online four months later, when age alone would
   assert.equal(rows.filter((r) => judge(r).reasons.includes('new')).length, 0);
 });
 
-test('stops 42 scam repositories found after the rules were fixed', () => {
+test('stops 172 repositories found after the rules were fixed', () => {
   const rows = load('december-2026-unseen');
-  assert.equal(rows.length, 42);
-  assert.equal(rows.filter((r) => judge(r).verdict === 'stranger').length, 42);
+  assert.equal(rows.length, 172);
+  assert.equal(rows.filter((r) => judge(r).verdict === 'stranger').length, 172);
   assert.equal(rows.filter((r) => judge(r).reasons.includes('new')).length, 0);
 });
 

@@ -28,7 +28,7 @@ In August 2026 we confirmed 44 scam repositories by hand. The 31 that were still
 |---|---|---|
 | 31 scams, August 2026 | 30 of 31 * | **31 of 31** |
 | 18 of them, still online in December | 0 of 18 | **18 of 18** |
-| 42 others, found after the rules were fixed | 0 of 42 | **42 of 42** |
+| 172 others from the same network, found after the rules were fixed | 0 of 172 | **172 of 172** |
 
 \* Our search only looked at young repositories, so this number is high by design. The second row is the honest test: scams grow old too, but nobody gets to know them.
 
@@ -105,8 +105,8 @@ It also asks about honest small projects. About nine in ten GitHub repositories 
 
 ## Found a scam?
 
-Report it at [github.com/contact/report-abuse](https://github.com/contact/report-abuse), **one link per report**. GitHub reviews the account you put in the link field. Of the repositories we reported that way, 9 of 9 were gone four months later. Of those we only listed in the text of a report, 4 of 22. It can be fast: in December the first 14 accounts we reported were gone within half an hour.
+Report it at [github.com/contact/report-abuse](https://github.com/contact/report-abuse), **one link per report**. GitHub reviews the account you put in the link field. Of the repositories we reported that way, 9 of 9 were gone four months later. Of those we only listed in the text of a report, 4 of 22. It can be fast: in December GitHub answered each of our 44 reports within about an hour, and all 44 repositories are gone.
 
-If many copies send people to one page, report that page first. One of our ten reports did, and 38 scam repositories now lead nowhere.
+If many copies send people to one page, report that page first. One of our first ten reports did, and 76 scam repositories lost the page they sent people to.
 
 MIT license. Made by [Rassul Zhussupbekov](https://orcid.org/0009-0008-1355-4236). [На русском](README.ru.md)
