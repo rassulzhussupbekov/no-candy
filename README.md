@@ -43,6 +43,12 @@ You need [Node](https://nodejs.org) 18 or newer. In Claude Code:
 /plugin install no-candy@no-candy
 ```
 
+Know the author? Say so once, and No Candy stops asking about them:
+
+```
+/no-candy:trust owner
+```
+
 Anywhere else, ask about a source yourself:
 
 ```
@@ -65,7 +71,7 @@ It reads a link the way git does. `https://github.com/anthropics/skills/../../ev
 
 A skill that comes from a bare website is always a stranger: there is no age and no history to look at.
 
-If Claude Code runs with permission prompts switched off, No Candy blocks strangers instead of asking. If the agent tries to vouch for someone, you are asked about that too.
+If Claude Code runs with permission prompts switched off, No Candy blocks strangers instead of asking. Only you can vouch for someone: Claude Code does not let the agent run `/no-candy:trust`, and if the agent tries it through the shell, you are asked.
 
 ## What it sends and keeps
 

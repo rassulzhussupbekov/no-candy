@@ -1,11 +1,11 @@
 {
   "name": "no-candy",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Don't let your agent take candy from strangers. Asks who is behind a repository or skill before it is installed.",
   "type": "module",
   "bin": { "no-candy": "cli.mjs" },
   "exports": "./no-candy.mjs",
-  "files": ["no-candy.mjs", "cli.mjs", "hooks", ".claude-plugin", "README.ru.md"],
+  "files": ["no-candy.mjs", "cli.mjs", "hook.mjs", "hooks", "skills", ".claude-plugin", "README.ru.md"],
   "engines": { "node": ">=18" },
   "scripts": { "test": "node --test" },
   "repository": { "type": "git", "url": "git+https://github.com/rassulzhussupbekov/no-candy.git" },

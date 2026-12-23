@@ -1,6 +1,9 @@
 #!/usr/bin/env node
-// Command line and hook entry point. The logic lives in no-candy.mjs.
-import { RU, check, describe, hook, installed, parseSource, vouch } from './no-candy.mjs';
+// The command line. The logic lives in no-candy.mjs, the Claude Code hook in hook.mjs.
+import { RU, check, describe, installed, parseSource, vouch } from './no-candy.mjs';
+
+// Not on npm: a bare "npx no-candy" would run whatever a stranger put under that name.
+const vouchWith = 'npx github:rassulzhussupbekov/no-candy trust';
 
 const t = (en, ru) => (RU ? ru : en);
 const [cmd, ...rest] = process.argv.slice(2);
@@ -31,15 +34,6 @@ function print(r, extra = '') {
 }
 
 async function main() {
-  if (cmd === 'hook') {
-    let raw = '';
-    for await (const chunk of process.stdin) raw += chunk;
-    let input;
-    try { input = JSON.parse(raw); } catch { return 0; }
-    const answer = await hook(input);
-    if (answer) console.log(JSON.stringify(answer));
-    return 0;
-  }
   if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h') { console.log(HELP); return 0; }
   if (cmd === 'trust') {
     const name = rest[0];
@@ -52,14 +46,14 @@ async function main() {
     const list = installed();
     if (!list.length) { console.log(t('No skills from the internet found in the lock files.', 'Скиллов из интернета в файлах установщика не нашлось.')); return 0; }
     let worst = 0;
-    for (const s of list) worst = Math.max(worst, print(await check(s), `  [${s.skills.join(', ')}]`));
+    for (const s of list) worst = Math.max(worst, print(await check(s, { vouchWith }), `  [${s.skills.join(', ')}]`));
     return worst;
   }
   let worst = 0;
   for (const text of [cmd, ...rest]) {
     const src = parseSource(text, { shorthand: true });
     if (!src) { console.error(t(`Not a GitHub repository or a link: ${text}`, `Это не репозиторий GitHub и не ссылка: ${text}`)); worst = 2; continue; }
-    worst = Math.max(worst, print(await check(src)));
+    worst = Math.max(worst, print(await check(src, { vouchWith })));
   }
   return worst;
 }

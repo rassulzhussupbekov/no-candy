@@ -18,8 +18,6 @@ const DIR = join(homedir(), '.no-candy');
 const TRUST = join(DIR, 'trust.json');
 export const RU = (process.env.NO_CANDY_LANG || process.env.LC_ALL || process.env.LANG
   || Intl.DateTimeFormat().resolvedOptions().locale).toLowerCase().startsWith('ru');
-// Not on npm: a bare "npx no-candy" would run whatever a stranger put under that name.
-const SELF = 'npx github:rassulzhussupbekov/no-candy';
 
 // ---------------------------------------------------------------- reading commands
 
@@ -153,7 +151,7 @@ export function findSources(command, runs = false) {
       if (/^plugins?$/.test(p[0]) && p[1] === 'marketplace' && p[2] === 'add') add(parseSource(p[3], { shorthand: true }), 'plugin');
       return;
     }
-    // npx skills add ..., bunx skills add ..., pnpm dlx skills add ..., skills add ...
+    // The skills installer, called directly or through any package runner
     const p = plain(w.slice(1));
     const viaRunner = ['npx', 'bunx', 'pnpx', 'npm', 'pnpm', 'yarn', 'bun'].includes(tool);
     const s = tool === 'skills' ? -1 : viaRunner ? p.findIndex((x) => /^(skills|add-skill)(@.+)?$/.test(x)) : -2;
@@ -259,7 +257,8 @@ export function describe(f, ru = RU) {
   return parts.join(', ');
 }
 
-export function message(kind, name, facts, ru = RU) {
+/** vouchWith: what a person types to stop being asked. Inside Claude Code that is a command an agent cannot call. */
+export function message(kind, name, facts, ru = RU, vouchWith = '/no-candy:trust') {
   const owner = name.split('/')[0];
   if (kind === 'web') return ru
     ? `🍬 Незнакомец. ${name} — это сайт, а не репозиторий: ни возраста, ни истории у него не видно. Не знаешь, чей он, — откажись.`
@@ -268,8 +267,8 @@ export function message(kind, name, facts, ru = RU) {
     ? `🍬 Не смог проверить ${name}: GitHub не ответил или кончился лимит запросов. Посмотри на репозиторий сам, прежде чем соглашаться.`
     : `🍬 Could not check ${name}: GitHub did not answer or the request limit is used up. Look at the repository yourself before saying yes.`;
   return ru
-    ? `🍬 Незнакомец. ${name}: ${describe(facts, true)}. Не знаешь автора — откажись. Знаешь — соглашайся; чтобы больше не спрашивал: ${SELF} trust ${owner}`
-    : `🍬 Stranger. ${name}: ${describe(facts, false)}. Don't know the author? Say no. Know them? Say yes. To stop being asked: ${SELF} trust ${owner}`;
+    ? `🍬 Незнакомец. ${name}: ${describe(facts, true)}. Не знаешь автора — откажись. Знаешь — соглашайся; чтобы больше не спрашивал: ${vouchWith} ${owner}`
+    : `🍬 Stranger. ${name}: ${describe(facts, false)}. Don't know the author? Say no. Know them? Say yes. To stop being asked: ${vouchWith} ${owner}`;
 }
 
 // ---------------------------------------------------------------- people you vouched for
@@ -293,7 +292,7 @@ function projectOwner(cwd) {
 }
 
 /** Check one source end to end. */
-export async function check(source, { fetcher, now, trust = trusted() } = {}) {
+export async function check(source, { fetcher, now, trust = trusted(), vouchWith } = {}) {
   const name = source.owner ? `${source.owner}/${source.repo}` : source.host;
   if (!source.owner) return { name, verdict: 'stranger', reasons: ['website'], text: message('web', name) };
   if (isTrusted(source, trust)) return { name, verdict: 'known', reasons: ['trusted'], text: '' };
@@ -301,7 +300,7 @@ export async function check(source, { fetcher, now, trust = trusted() } = {}) {
   if (facts.problem === 'missing') return { name, verdict: 'missing', reasons: [], text: '' }; // private or gone: git will say so
   if (facts.problem) return { name, verdict: 'unchecked', reasons: [], text: message('unreachable', name) };
   const { verdict, reasons } = judge(facts);
-  return { name, verdict, reasons, facts, text: verdict === 'stranger' ? message('stranger', name, facts) : '' };
+  return { name, verdict, reasons, facts, text: verdict === 'stranger' ? message('stranger', name, facts, RU, vouchWith) : '' };
 }
 
 // ---------------------------------------------------------------- Claude Code hook

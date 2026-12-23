@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { check, describe, findSources, hook, installed, judge, look, message, parseSource, splitCommands, trusted, vouch } from '../no-candy.mjs';
 
 const names = (cmd) => findSources(cmd).map((s) => (s.owner ? `${s.owner}/${s.repo}` : s.host));
@@ -221,12 +223,25 @@ test('checks what is already installed', () => {
   assert.deepEqual(list.map((s) => [s.owner ? `${s.owner}/${s.repo}` : s.host, s.skills]), [['a/b', ['one', 'two']], ['x-kit.surge.sh', ['bad']], ['c/d', ['three']]]);
 });
 
-test('never sends people to a package name it does not own', () => {
+test('tells people how to vouch, and only with names it owns', () => {
   const f = { age: 1, stars: 0, forks: 0, followers: 0, ownerRepos: 1 };
-  for (const ru of [true, false]) {
-    const text = message('stranger', 'a/b', f, ru);
-    assert.match(text, /npx github:rassulzhussupbekov\/no-candy trust a$/); assert.doesNotMatch(text, /npx no-candy/);
-  }
+  for (const ru of [true, false]) assert.match(message('stranger', 'a/b', f, ru), /: \/no-candy:trust a$/);
+  const cli = readFileSync(new URL('../cli.mjs', import.meta.url), 'utf8');
+  assert.match(cli, /'npx github:rassulzhussupbekov\/no-candy trust'/);
+  const skill = readFileSync(new URL('../skills/trust/SKILL.md', import.meta.url), 'utf8');
+  assert.match(skill, /^name: trust$/m);
+  assert.match(skill, /^disable-model-invocation: true$/m); // only a person can run it
+});
+
+test('the hook file answers Claude Code, and stays silent when there is nothing to say', () => {
+  const { hooks } = JSON.parse(readFileSync(new URL('../hooks/hooks.json', import.meta.url), 'utf8'));
+  const { command, args } = hooks.PreToolUse[0].hooks[0];
+  const file = args[0].replace('${CLAUDE_PLUGIN_ROOT}', fileURLToPath(new URL('..', import.meta.url)));
+  assert.equal(command, 'node');
+  const run = (input) => execFileSync(process.execPath, [file], { input, encoding: 'utf8' });
+  const said = JSON.parse(run(JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'npx skills add some-kit.surge.sh' } })));
+  assert.equal(said.hookSpecificOutput.permissionDecision, 'ask');
+  for (const quiet of ['', 'not json', '{}', JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'ls -la' } })]) assert.equal(run(quiet), '');
 });
 
 test('speaks plainly in English and Russian', async () => {
