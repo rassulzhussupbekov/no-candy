@@ -59,6 +59,14 @@ npx github:rassulzhussupbekov/no-candy trust owner     vouch for someone you kno
 
 There is no npm package. If you meet one called `no-candy`, it is not this.
 
+### Try it
+
+Ask your agent to run each of these:
+
+1. `git clone https://github.com/rassulzhussupbekov/no-candy`. No Candy stops and asks you: this repository is new.
+2. `npx skills add vercel-labs/agent-skills`. No Candy says nothing: everyone knows this one. Claude Code may still ask its usual question.
+3. `git clone https://github.com/anthropics/skills/../../rassulzhussupbekov/no-candy`. The link looks like Anthropic's, but git follows it elsewhere. No Candy asks about the repository it really leads to.
+
 ### It would not let you install it
 
 This repository is new and nobody uses it. By its own rules No Candy is a stranger, and it stops your agent from installing No Candy. That is the right answer. Read it first: one file of about 350 lines, [`no-candy.mjs`](no-candy.mjs), no dependencies, no telemetry. The only network calls go to `api.github.com`.
@@ -67,15 +75,13 @@ This repository is new and nobody uses it. By its own rules No Candy is a strang
 
 `git clone`, `git submodule add`, `gh repo clone`, `npx skills add` and its variants, `claude plugin marketplace add`, npm, pip, uv, cargo and go installs that point at a GitHub repository, and scripts run straight from GitHub: `curl … | bash`, `bash -c "$(curl …)"`. Every other command passes after about 0.05 seconds.
 
-It reads a link the way git does. `https://github.com/anthropics/skills/../../evil/kit` looks like Anthropic's repository, but git quietly goes to `evil/kit`. No Candy asks about `evil/kit`.
-
 A skill that comes from a bare website is always a stranger: there is no age and no history to look at.
 
 If Claude Code runs with permission prompts switched off, No Candy blocks strangers instead of asking. Only you can vouch for someone: Claude Code does not let the agent run `/no-candy:trust`, and if the agent tries it through the shell, you are asked.
 
-## What it sends and keeps
+## Privacy: what it sends and keeps
 
-The owner and repository name from the command go to `api.github.com`, two requests per check. Nothing else leaves your computer. It keeps one file, `~/.no-candy/trust.json`, with the names you vouched for. To learn whose project you are in, it runs `git config --get remote.origin.url` there. It never picks up your `GITHUB_TOKEN`.
+We collect nothing and have no server. The owner and repository name from the command go to `api.github.com`, two requests per check, so GitHub sees them as it sees any visit to its site. Nothing else leaves your computer. No Candy keeps one file, `~/.no-candy/trust.json`, with the names you vouched for. It stays until you delete it. To learn whose project you are in, it runs `git config --get remote.origin.url` there. It never picks up your `GITHUB_TOKEN`. A token you put in `NO_CANDY_TOKEN` goes to GitHub and nowhere else.
 
 ## What it will miss
 

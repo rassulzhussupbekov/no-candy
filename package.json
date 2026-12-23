@@ -1,6 +1,6 @@
 {
   "name": "no-candy",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Don't let your agent take candy from strangers. Asks who is behind a repository or skill before it is installed.",
   "type": "module",
   "bin": { "no-candy": "cli.mjs" },
