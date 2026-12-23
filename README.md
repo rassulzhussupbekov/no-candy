@@ -107,4 +107,6 @@ It also asks about honest small projects. About nine in ten GitHub repositories 
 
 Report it at [github.com/contact/report-abuse](https://github.com/contact/report-abuse), **one link per report**. GitHub reviews the account you put in the link field. Of the repositories we reported that way, 9 of 9 were gone four months later. Of those we only listed in the text of a report, 4 of 22.
 
+If many copies send people to one page, report that page first. One of our ten reports did, and 38 scam repositories now lead nowhere.
+
 MIT license. Made by [Rassul Zhussupbekov](https://orcid.org/0009-0008-1355-4236). [На русском](README.ru.md)
