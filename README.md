@@ -1,0 +1,93 @@
+# 🍬 No Candy
+
+**Don't let your agent take candy from strangers.**
+
+Coding agents install things for you: they clone repositories, add skills, run scripts. No Candy steps in right before that and asks the two questions you would ask any stranger:
+
+1. **How long have you been here?** Created less than 30 days ago: stranger.
+2. **Who knows you?** Fewer than 10 stars and fewer than 3 forks: stranger.
+
+Someone with 100 followers is known, even if the repository is brand new. Known sources pass without a word. For a stranger, your agent stops and asks you:
+
+```
+🍬 Stranger. someone/react-best-practices-kit: created 1 day ago, 0 stars,
+its author has nothing else here. Don't know the author? Say no.
+```
+
+That is the whole tool. It does not read the code and does not guess what is malicious.
+
+## Why not another scanner
+
+In December 2026 about 10,000 fake skills took over the top of the skills.sh directory. One of the directory's three scanners rated 6,066 of the 6,247 fakes hosted on GitHub as "Safe" ([JFrog's report](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/)). The code was hard to judge. The source was not: on 21 December the number of GitHub repositories behind it went from 15 to 488 in a single day.
+
+## Tested on real scams
+
+In August 2026 we confirmed 44 scam repositories by hand. The 31 that were still online we recorded, reported to GitHub and kept watching. Their numbers, without names, are in [`test/data`](test/data).
+
+| | "Is it new?" alone | No Candy |
+|---|---|---|
+| 31 scams, August 2026 | 30 of 31 * | **31 of 31** |
+| 18 of them, still online in December | 0 of 18 | **18 of 18** |
+
+\* Our search only looked at young repositories, so this number is high by design. The second row is the honest test: scams grow old too, but nobody gets to know them.
+
+You need both questions. One of the December fakes had 70 stars on the day it was created: only its age gives it away. The August scams are almost five months old: only their obscurity does.
+
+## Install
+
+You need [Node](https://nodejs.org) 18 or newer. In Claude Code:
+
+```
+/plugin marketplace add rassulzhussupbekov/no-candy
+/plugin install no-candy@no-candy
+```
+
+Anywhere else, ask about a source yourself:
+
+```
+npx github:rassulzhussupbekov/no-candy owner/repo      who is this?
+npx github:rassulzhussupbekov/no-candy installed       check the skills you already have
+npx github:rassulzhussupbekov/no-candy trust owner     vouch for someone you know
+```
+
+There is no npm package. If you meet one called `no-candy`, it is not this.
+
+### It would not let you install it
+
+This repository is new and nobody uses it. By its own rules No Candy is a stranger, and it stops your agent from installing No Candy. That is the right answer. Read it first: one file of about 350 lines, [`no-candy.mjs`](no-candy.mjs), no dependencies, no telemetry. The only network calls go to `api.github.com`.
+
+## What it watches
+
+`git clone`, `git submodule add`, `gh repo clone`, `npx skills add` and its variants, `claude plugin marketplace add`, npm, pip, uv, cargo and go installs that point at a GitHub repository, and scripts run straight from GitHub: `curl … | bash`, `bash -c "$(curl …)"`. Every other command passes after about 0.05 seconds.
+
+It reads a link the way git does. `https://github.com/anthropics/skills/../../evil/kit` looks like Anthropic's repository, but git quietly goes to `evil/kit`. No Candy asks about `evil/kit`.
+
+A skill that comes from a bare website is always a stranger: there is no age and no history to look at.
+
+If Claude Code runs with permission prompts switched off, No Candy blocks strangers instead of asking. If the agent tries to vouch for someone, you are asked about that too.
+
+## What it will miss
+
+- **A hacked old project.** It has age and stars. This tool will wave it through.
+- **Patience and money.** Stars and followers can be bought, and a scammer can wait. No Candy raises the price, that is all.
+- **Other hosts.** GitLab, Bitbucket, gists and private servers pass without a check.
+- **Hidden sources.** A link inside a variable or a downloaded script is not seen.
+- **The project you are in.** Its owner is not treated as a stranger, so that your own new repositories don't set it off.
+- **An agent set on getting around it.** This is a question at the door, not a wall.
+
+It also asks about honest small projects. About nine in ten GitHub repositories tagged `agent-skills` have fewer than 10 stars. A stranger is not a criminal, just someone you should look at before saying yes. Popular ones rarely trigger it: of 871 with more than 300 stars, 33 were younger than 30 days (23 December 2026).
+
+## Settings
+
+| Variable | Default | |
+|---|---|---|
+| `NO_CANDY_DAYS` | 30 | younger than this is new |
+| `NO_CANDY_STARS` | 10 | fewer stars than this is unknown |
+| `NO_CANDY_LANG` | system | `ru` for Russian |
+| `GITHUB_TOKEN` | none | raises GitHub's limit of 60 requests an hour; a token with no scopes is enough |
+
+## Found a scam?
+
+Report it at [github.com/contact/report-abuse](https://github.com/contact/report-abuse), **one link per report**. GitHub reviews the account you put in the link field. Of the repositories we reported that way, 9 of 9 were gone four months later. Of those we only listed in the text of a report, 4 of 22.
+
+MIT license. Made by [Rassul Zhussupbekov](https://orcid.org/0009-0008-1355-4236). [На русском](README.ru.md)

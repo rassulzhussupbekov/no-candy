@@ -1,0 +1,12 @@
+{
+  "name": "no-candy",
+  "description": "No Candy: don't let your agent take candy from strangers",
+  "owner": { "name": "Rassul Zhussupbekov" },
+  "plugins": [
+    {
+      "name": "no-candy",
+      "source": "./",
+      "description": "Asks before your agent clones a repository or installs a skill from a stranger"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "about": "The 18 of those repositories that were still online on 23 December 2026, four months after they were reported.",
+  "columns": ["id", "age_days", "stars", "forks", "owner_age_days", "followers", "owner_repos"],
+  "rows": [["RS-QRCODE-01",147,0,0,147,0,4],["RS-VOLARB-01",148,1,0,149,1,1],["RS-DEFIPORT-01",148,1,0,149,1,1],["RS-LIQMIN-01",148,1,0,149,1,1],["RS-ETHERLAB-06",148,2,0,149,2,1],["RS-ETHERLAB-07",148,1,0,149,1,1],["RS-ETHERLAB-08",148,1,0,149,0,1],["RS-EXECUTION-ALGO-01",148,2,0,149,1,1],["RS-ETH-STAKING-01",148,1,0,149,1,1],["RS-SENTIMENT-01",148,2,0,149,1,1],["RS-A83C-01",148,1,0,149,1,1],["RS-A83C-02",148,1,0,149,0,1],["RS-A83C-03",148,1,0,149,0,1],["RS-SORB-01",148,1,0,149,1,1],["RS-ARB-09",148,1,0,149,1,1],["RS-ETHLAB-08",148,1,0,149,0,1],["RS-DCA-01",148,1,0,149,2,1],["RS-BRK-01",148,2,0,149,2,1]]
+}
