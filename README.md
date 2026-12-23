@@ -69,7 +69,7 @@ If Claude Code runs with permission prompts switched off, No Candy blocks strang
 
 ## What it sends and keeps
 
-The owner and repository name from the command go to `api.github.com`, two requests per check. Nothing else leaves your computer. It keeps one file, `~/.no-candy/trust.json`, with the names you vouched for. It never picks up your `GITHUB_TOKEN`.
+The owner and repository name from the command go to `api.github.com`, two requests per check. Nothing else leaves your computer. It keeps one file, `~/.no-candy/trust.json`, with the names you vouched for. To learn whose project you are in, it runs `git config --get remote.origin.url` there. It never picks up your `GITHUB_TOKEN`.
 
 ## What it will miss
 
