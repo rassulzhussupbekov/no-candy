@@ -28,6 +28,7 @@ In August 2026 we confirmed 44 scam repositories by hand. The 31 that were still
 |---|---|---|
 | 31 scams, August 2026 | 30 of 31 * | **31 of 31** |
 | 18 of them, still online in December | 0 of 18 | **18 of 18** |
+| 42 others, found after the rules were fixed | 0 of 42 | **42 of 42** |
 
 \* Our search only looked at young repositories, so this number is high by design. The second row is the honest test: scams grow old too, but nobody gets to know them.
 
@@ -66,6 +67,10 @@ A skill that comes from a bare website is always a stranger: there is no age and
 
 If Claude Code runs with permission prompts switched off, No Candy blocks strangers instead of asking. If the agent tries to vouch for someone, you are asked about that too.
 
+## What it sends and keeps
+
+The owner and repository name from the command go to `api.github.com`, two requests per check. Nothing else leaves your computer. It keeps one file, `~/.no-candy/trust.json`, with the names you vouched for. It never picks up your `GITHUB_TOKEN`.
+
 ## What it will miss
 
 - **A hacked old project.** It has age and stars. This tool will wave it through.
@@ -84,7 +89,7 @@ It also asks about honest small projects. About nine in ten GitHub repositories 
 | `NO_CANDY_DAYS` | 30 | younger than this is new |
 | `NO_CANDY_STARS` | 10 | fewer stars than this is unknown |
 | `NO_CANDY_LANG` | system | `ru` for Russian |
-| `GITHUB_TOKEN` | none | raises GitHub's limit of 60 requests an hour; a token with no scopes is enough |
+| `NO_CANDY_TOKEN` | none | a GitHub token with no scopes, if 60 requests an hour are not enough |
 
 ## Found a scam?
 

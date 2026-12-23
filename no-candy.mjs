@@ -205,7 +205,7 @@ export function findSources(command, runs = false) {
 
 async function api(path, fetcher) {
   const headers = { accept: 'application/vnd.github+json', 'user-agent': 'no-candy' };
-  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+  const token = process.env.NO_CANDY_TOKEN; // only the one you set for this, never your GITHUB_TOKEN
   if (token) headers.authorization = `Bearer ${token}`;
   try {
     const r = await fetcher(`https://api.github.com/${path}`, { headers, signal: AbortSignal.timeout(6000) });

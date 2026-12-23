@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { check, describe, findSources, hook, installed, judge, message, parseSource, splitCommands, trusted, vouch } from '../no-candy.mjs';
+import { check, describe, findSources, hook, installed, judge, look, message, parseSource, splitCommands, trusted, vouch } from '../no-candy.mjs';
 
 const names = (cmd) => findSources(cmd).map((s) => (s.owner ? `${s.owner}/${s.repo}` : s.host));
 const NOW = Date.parse('2026-12-23T12:00:00Z');
@@ -121,6 +121,26 @@ test('still stops the 18 that are online four months later, when age alone would
   assert.equal(rows.length, 18);
   assert.equal(rows.filter((r) => judge(r).verdict === 'stranger').length, 18);
   assert.equal(rows.filter((r) => judge(r).reasons.includes('new')).length, 0);
+});
+
+test('stops 42 scam repositories found after the rules were fixed', () => {
+  const rows = load('december-2026-unseen');
+  assert.equal(rows.length, 42);
+  assert.equal(rows.filter((r) => judge(r).verdict === 'stranger').length, 42);
+  assert.equal(rows.filter((r) => judge(r).reasons.includes('new')).length, 0);
+});
+
+test('uses only the token you gave it', async () => {
+  const seen = [];
+  const fetcher = async (url, o) => { seen.push(o.headers.authorization); return { ok: false, status: 404 }; };
+  const saved = { ...process.env };
+  try {
+    process.env.GITHUB_TOKEN = 'not yours to take'; delete process.env.NO_CANDY_TOKEN;
+    await look({ owner: 'a', repo: 'b' }, { fetcher });
+    process.env.NO_CANDY_TOKEN = 'mine';
+    await look({ owner: 'a', repo: 'b' }, { fetcher });
+  } finally { process.env = saved; }
+  assert.deepEqual(seen, [undefined, undefined, 'Bearer mine', 'Bearer mine']);
 });
 
 test('lets known sources through', () => {

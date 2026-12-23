@@ -1,6 +1,6 @@
 {
   "name": "no-candy",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Asks before your agent clones a repository or installs a skill from a stranger: a source that is brand new or that nobody uses.",
   "author": { "name": "Rassul Zhussupbekov", "url": "https://github.com/rassulzhussupbekov" },
   "homepage": "https://github.com/rassulzhussupbekov/no-candy",
