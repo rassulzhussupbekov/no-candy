@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>No Candy: check a GitHub repository before you run it</title>
 <!-- Nothing here talks to anyone but api.github.com. test/page.test.mjs checks the two hashes. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-moeWaRmyl/Brlg0bIs5F+4J4CyBBHeaAoBe+L22s5Ww='; style-src 'sha256-xC3sDDBnJKxKvC+Icc4/7VTZnB0PJ/0W+r8lOIjpHMM='; connect-src https://api.github.com; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y4RdhnfHptXo5MTyd8eHZm8Yz+P8KSEwr/IMkW/cAho='; style-src 'sha256-xC3sDDBnJKxKvC+Icc4/7VTZnB0PJ/0W+r8lOIjpHMM='; connect-src https://api.github.com; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Paste a link to a GitHub repository. See how long it has been around and who knows it, before you or your AI agent runs anything from it.">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
@@ -234,7 +234,10 @@ const days = (iso) => Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 86
 async function check(text) {
   const source = parseLink(text), mine = ++turn;
   $('q').blur();
-  if (!source?.repo) return show(source ? { kind: source.kind || 'person', ...source } : { kind: 'empty' });
+  if (!source?.repo) {
+    history.replaceState(null, '', location.pathname); // the address must not keep the previous answer
+    return show(source ? { kind: source.kind || 'person', ...source } : { kind: 'empty' });
+  }
   $('candy').className = 'candy busy'; $('go').textContent = t('Asking…', 'Спрашиваю…'); $('out').replaceChildren();
   let { owner, repo } = source;
   let [r, u] = await Promise.all([ask(`repos/${owner}/${repo}`), ask(`users/${owner}`)]);
@@ -256,7 +259,7 @@ async function check(text) {
     }
   }
   if (mine !== turn) return;
-  if (result.name) history.replaceState(null, '', '#' + result.name);
+  history.replaceState(null, '', '#' + (result.name || asked));
   show(result);
   if ($('out').getBoundingClientRect().top > innerHeight * .55) $('candy').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 }
@@ -314,7 +317,8 @@ function show(x) {
     add(ul, 'li', t('Find out who the author is. Does an official site, or someone you know, link to this project?', 'Выясни, кто автор. Ссылается ли на этот проект официальный сайт или кто-то, кого ты знаешь?'));
     add(ul, 'li', t('Until then, don\'t run it and don\'t let your AI agent run it.', 'Пока не выяснил, не запускай сам и не давай запускать ИИ-агенту.'));
     add(ul, 'li', t('Don\'t type in a wallet key or seed phrase, and don\'t send any money.', 'Не вводи ключ или сид-фразу от кошелька и не отправляй деньги.'));
-    add(out, 'p', t('A stranger is not always a crook. Honest small projects have few stars too.', 'Незнакомец не значит мошенник: у честных маленьких проектов тоже мало звёзд.'));
+    add(out, 'p', t('A stranger is not always a crook. Honest small projects have few stars too. But if it wants your wallet key or money up front, treat it as a trap and report it.',
+      'Незнакомец не значит мошенник: у честных маленьких проектов тоже мало звёзд. Но если он хочет ключ от кошелька или деньги вперёд, считай его ловушкой и пожалуйся.'));
   }
   const acts = add(out, 'div', '', 'acts');
   link(acts, t('Report it to GitHub', 'Пожаловаться в GitHub'), 'https://github.com/contact/report-content?content_url=' + encodeURIComponent('https://github.com/' + x.name) + '&report=' + x.name.split('/')[0] + '+%28user%29');
