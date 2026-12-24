@@ -2,6 +2,8 @@
 
 **Don't let your agent take candy from strangers.**
 
+[Check a link in your browser](https://rassulzhussupbekov.github.io/no-candy/): nothing to install, works on a phone too.
+
 Coding agents install things for you: they clone repositories, add skills, run scripts. No Candy steps in right before that and asks the two questions you would ask any stranger:
 
 1. **How long have you been here?** Created less than 30 days ago: stranger.

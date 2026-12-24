@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No Candy: check a GitHub repository before you run it</title>
+<!-- Nothing here talks to anyone but api.github.com. test/page.test.mjs checks the two hashes. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-moeWaRmyl/Brlg0bIs5F+4J4CyBBHeaAoBe+L22s5Ww='; style-src 'sha256-xC3sDDBnJKxKvC+Icc4/7VTZnB0PJ/0W+r8lOIjpHMM='; connect-src https://api.github.com; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Paste a link to a GitHub repository. See how long it has been around and who knows it, before you or your AI agent runs anything from it.">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rassulzhussupbekov.github.io/no-candy/">
+<meta property="og:title" content="Who gave you that candy?">
+<meta property="og:description" content="Paste a GitHub link before you run anything from it. Free, open source, collects nothing.">
+<meta property="og:image" content="https://rassulzhussupbekov.github.io/no-candy/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 13 1 7l2 5-2 4 2 4-2 5 8-6zM23 13l8-6-2 5 2 4-2 4 2 5-8-6z' fill='%23ff8fb1'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23c9184a'/%3E%3C/svg%3E">
+<style>
+/* Dela Gothic One, (c) 2020 The Dela Gothic Project Authors, SIL Open Font License 1.1 */
+@font-face{font-family:Dela;src:url(dela-latin.woff2) format("woff2");font-display:swap;unicode-range:U+0-3FF,U+2000-22FF}
+@font-face{font-family:Dela;src:url(dela-cyrillic.woff2) format("woff2");font-display:swap;unicode-range:U+400-4FF}
+:root{--gum:#ffc9da;--ink:#2e1437;--soft:#5d3a66;--link:#a80f38;--paper:#fff;--ring:#2e1437}
+@media (prefers-color-scheme:dark){:root{--gum:#36173e;--ink:#ffe6ef;--soft:#dcbbd0;--link:#ffa3bf;--paper:#25102c;--ring:#ffd84d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--gum);color:var(--ink);font:1.0625rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.in{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+h1,h2,.name{font-family:Dela,system-ui,sans-serif;font-weight:400;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(2.3rem,10.4vw,4.4rem);line-height:1.06;margin:2.2rem 0 1rem}
+h2{font-size:clamp(1.5rem,5.4vw,2rem);line-height:1.2;margin:0 0 1.3rem}
+p{margin:0 0 1rem;max-width:38rem}
+a,.link{color:var(--link);text-decoration:underline;text-underline-offset:.18em}
+button,input{font:inherit}
+.link{background:none;border:0;padding:0;cursor:pointer;text-align:left;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--ring);outline-offset:3px;border-radius:4px}
+header.in{display:flex;justify-content:space-between;align-items:center;padding-top:1rem}
+.name{font-size:1.1rem;margin:0}
+#lang{color:var(--ink);padding:.6rem 0}
+.lead{font-size:1.2rem;line-height:1.45}
+label{display:block;font-weight:600;margin:1.7rem 0 .5rem}
+
+/* The link field is a wrapped candy. The stripes tell what is inside. */
+.candy{--a:#c9184a;--b:#ff8fb1;display:flex;align-items:center;margin:0 -1.25rem;scroll-margin-top:2.6rem}
+.end,.body{position:relative;overflow:hidden}
+.end::before,.body::before{content:"";position:absolute;inset:0 -51px;background:repeating-linear-gradient(135deg,var(--a) 0 18px,var(--b) 18px 36px)}
+.end{flex:none;width:1.45rem;height:5.4rem;margin-right:-.2rem;clip-path:polygon(100% 33%,100% 67%,20% 100%,0 86%,24% 69%,0 50%,24% 31%,0 14%,20% 0)}
+.end.r{transform:scaleX(-1);margin:0 0 0 -.2rem}
+.body{flex:1;min-width:0;display:flex;gap:.45rem;padding:.5rem;border-radius:1.4rem}
+.body>*{position:relative;height:3.2rem;border:0;border-radius:1rem}
+input{flex:1;min-width:0;padding:0 .9rem;background:#fff;color:#2e1437}
+input::placeholder{color:#7a5a83;opacity:1}
+#go{flex:none;padding:0 1.05rem;background:#2e1437;color:#fff;font-weight:700;cursor:pointer}
+.candy :focus-visible{outline-color:#ffd84d;outline-offset:1px;border-radius:1rem}
+.candy.stranger{--a:#2e1437;--b:#ffd84d}
+.candy.known{--a:#0b7a5b;--b:#8fe3c4}
+@media (prefers-color-scheme:dark){.candy.stranger{--a:#0d0310}}
+.candy.busy .end::before,.candy.busy .body::before{animation:run .7s linear infinite}
+@keyframes run{to{transform:translateX(50.9px)}}
+@media (min-width:52rem){.candy{margin:0 -3.9rem}.end{width:4.1rem;height:7.4rem}.body{gap:.55rem;padding:.65rem}.body>*{height:3.4rem}#go{padding:0 1.6rem}}
+@media (prefers-reduced-motion:reduce){.candy.busy .end::before,.candy.busy .body::before{animation:none}}
+
+.try{margin:0;padding:.8rem 0 2.8rem;color:var(--soft)}
+#out:not(:empty){padding:1.9rem 0 1.4rem}
+#out h2{font-size:clamp(1.9rem,7.6vw,3rem);line-height:1.08;margin:0 0 .7rem}
+.repo{overflow-wrap:anywhere;margin:0 0 .3rem;color:var(--soft)}
+dl{margin:1.7rem 0;display:grid;gap:1.2rem 2rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
+dt{color:var(--soft);font-weight:600}
+dd{margin:0;font-size:1.35rem;line-height:1.35}
+dd small{display:block;font-size:1.0625rem;line-height:1.5;color:var(--soft);margin-top:.15rem}
+#out ul{margin:0 0 1rem;padding:0 0 0 1.2rem;max-width:38rem}
+#out li{margin:0 0 .45rem}
+.acts{display:flex;flex-wrap:wrap;gap:.2rem 1.8rem;margin-top:1.2rem}
+.acts>*{padding:.45rem 0}
+
+.rules{background:var(--paper);padding:2.8rem 0 1.6rem}
+.rules ul{list-style:none;margin:0;padding:0}
+.rules li{padding:0 0 1.3rem;max-width:38rem}
+.rules b{display:block;font-size:1.2rem;line-height:1.35}
+.more{padding:2.8rem 0 0}
+.more section{margin:0 0 2.4rem}
+pre{margin:0 0 1rem;padding:1rem 1.1rem;background:var(--paper);border-radius:.8rem;overflow-x:auto;font:.95rem/1.6 ui-monospace,"SF Mono",Consolas,monospace}
+footer.in{color:var(--soft);padding-bottom:1.6rem}
+</style>
+</head>
+<body>
+<header class="in"><p class="name">No Candy</p><button class="link" type="button" id="lang" lang="ru">По-русски</button></header>
+<main>
+<div class="in">
+<h1 data-ru="Кто дал тебе эту конфету?">Who gave you that candy?</h1>
+<p class="lead" data-ru="Вставь ссылку на GitHub, прежде чем что-то оттуда запускать. Увидишь, давно ли проект здесь и кто его знает.">Paste a GitHub link before you run anything from it. See how long the project has been around and who knows it.</p>
+<form id="f" novalidate>
+<label for="q" data-ru="Ссылка на репозиторий">Link to the repository</label>
+<div class="candy" id="candy"><span class="end" aria-hidden="true"></span><div class="body"><input id="q" type="text" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github.com/…"><button id="go" type="submit" data-ru="Проверить">Check</button></div><span class="end r" aria-hidden="true"></span></div>
+</form>
+<noscript><p class="try">This page needs JavaScript: your browser asks GitHub itself. Странице нужен JavaScript.</p></noscript>
+<div id="out" role="status"></div>
+<p class="try"><span data-ru="Нет ссылки под рукой? Попробуй">No link at hand? Try</span> <button type="button" class="link" data-try="vercel-labs/agent-skills">vercel-labs/agent-skills</button> <span data-ru="или">or</span> <button type="button" class="link" data-try="rassulzhussupbekov/no-candy" data-ru="сам этот инструмент">this very tool</button>.</p>
+</div>
+<section class="rules"><div class="in">
+<h2 data-ru="Пять правил, чтобы не попасться">Five rules that keep you out of traps</h2>
+<ul>
+<li><b data-ru="Спроси, давно ли он здесь.">Ask how long it has been around.</b> <span data-ru="Проекту меньше месяца, а автора ты не знаешь: не запускай. На странице проекта GitHub дату создания не показывает, а даты коммитов подделывают. Поэтому спрашивай здесь.">Younger than a month and you don't know the author: don't run it. GitHub does not show the creation date on the project's page, and commit dates can be faked. So ask here.</span></li>
+<li><b data-ru="Спроси, кто его знает.">Ask who knows it.</b> <span data-ru="Меньше 10 звёзд и 3 форков: сначала выясни, кто автор. Эти два вопроса остановили бы все 189 репозиториев мошеннической сети, которую мы разобрали в декабре 2026 года.">Fewer than 10 stars and 3 forks: find out who the author is first. These two questions would have stopped all 189 repositories of the scam network we took apart in December 2026.</span></li>
+<li><b data-ru="Не вводи ключ от кошелька и не плати вперёд.">Never type in your wallet key and never pay first.</b> <span data-ru="Этого добивались 175 из тех 189: ключа для «торгового бота» или депозита на его запуск.">175 of those 189 wanted one or the other: a key for a “trading bot” or a deposit to start it.</span></li>
+<li><b data-ru="Не верь звёздам и свежим обновлениям.">Don't trust stars or fresh updates.</b> <span data-ru="Одна ловушка меньше чем за неделю набрала 1032 звезды. А в той сети робот обновлял 73 репозитория примерно раз в минуту.">One trap collected 1,032 stars in less than a week. In that network, a robot updated 73 repositories about once a minute.</span></li>
+<li><b data-ru="Скилл для ИИ-агента проверяй как программу.">Treat a skill for your AI agent as a program.</b> <span data-ru="Он работает с твоими правами. Требует сразу запустить скрипт: удаляй.">It runs with your rights. If it wants a script run right away, delete it.</span></li>
+</ul>
+</div></section>
+<div class="more"><div class="in">
+<section>
+<h2 data-ru="Пусть агент спрашивает сам">Let your agent ask by itself</h2>
+<p data-ru="No Candy задаёт те же два вопроса, когда ИИ-агент клонирует репозиторий или ставит скилл. Перед незнакомцем он остановится и спросит тебя. Бесплатно, код открыт. Для Claude Code:">No Candy asks the same two questions whenever a coding agent clones a repository or adds a skill. In front of a stranger it stops and asks you. Free and open source. For Claude Code:</p>
+<pre>/plugin marketplace add rassulzhussupbekov/no-candy
+/plugin install no-candy@no-candy</pre>
+<p><a href="https://github.com/rassulzhussupbekov/no-candy" data-ru="Код и подробности на GitHub">Read the code and the details on GitHub</a></p>
+</section>
+<section>
+<h2 data-ru="Нашёл ловушку?">Found a trap?</h2>
+<p data-ru="Проверь её здесь и нажми «Пожаловаться в GitHub»: в форме уже будет вписан нужный аккаунт. Одна жалоба на один аккаунт. У нас GitHub проверял только тот, что стоял в поле ссылки, а не весь список в тексте.">Check it here and press “Report it to GitHub”: the form opens with the account filled in. One report per account. In our tests GitHub reviewed only the one in the link field, not the list in the text.</p>
+</section>
+</div></div>
+</main>
+<footer class="in">
+<p data-ru="Страница ничего не собирает. Она лежит на GitHub и спрашивает только GitHub: больше никто не узнает, что ты проверял. Она тоже новая, поэтому не верь ей на слово: под каждым ответом есть ссылка на данные самого GitHub.">This page collects nothing. It lives on GitHub and asks only GitHub, so nobody else learns what you checked. It is new too, so don't take its word: every answer comes with a link to GitHub's own data.</p>
+<p><span data-ru="Сделал">Made by</span> <a href="https://github.com/rassulzhussupbekov" data-ru="Расул Жусупбеков">Rassul Zhussupbekov</a>. <span data-ru="Лицензия MIT.">MIT license.</span></p>
+</footer>
+<script>
+/* ---- logic: the same rules as in no-candy.mjs, test/page.test.mjs keeps the two in step ---- */
+const RULES = { days: 30, stars: 10, forks: 3, followers: 100 };
+
+const REPO_HOSTS = ['github.com', 'ssh.github.com', 'codeload.github.com', 'raw.githubusercontent.com', 'github.dev', 'skills.sh'];
+const GITHUB = /(^|\.)(github\.(com|dev|blog)|github(usercontent|assets|status)\.com)$|^skills\.sh$/;
+const OTHERS = /(^|\.)(gitlab\.com|bitbucket\.org|codeberg\.org|gitee\.com|huggingface\.co|npmjs\.com|pypi\.org|crates\.io)$/;
+const PAGES = ['about', 'apps', 'collections', 'contact', 'enterprise', 'explore', 'features', 'login', 'marketplace', 'notifications', 'orgs', 'search', 'settings', 'sponsors', 'stars', 'topics', 'trending', 'users'];
+
+/** glthub, gihub, git-hub, github.com.evil.io, a Cyrillic i inside: made to look like GitHub. */
+function looksLikeGithub(address) {
+  const near = (w) => {
+    let i = 0;
+    while (i < 6 && w[i] === 'github'[i]) i++;
+    const a = w.slice(i), b = 'github'.slice(i);
+    return a.slice(1) === b || a === b.slice(1) || a.slice(1) === b.slice(1) || [...w].sort().join('') === 'bghitu';
+  };
+  const a = address.toLowerCase();
+  return /git.?hub/.test(a) || a.split(/[.@:-]/).some((w) => near(w) || (/[a-z]/.test(w) && /[^\x00-\x7f]/.test(w)));
+}
+
+/** Any way of writing a source: { owner, repo }, { owner } without a project, { host, kind }, or null when there is no link. */
+function parseLink(text) {
+  const words = String(text).trim().split(/\s+/).map((w) => w.replace(/^["'`<([]+|["'`>)\],;]+$/g, ''));
+  let s = words.length < 2 ? words[0]
+    : words.find((w) => /github|skills\.sh/i.test(w) && /[.:]/.test(w)) || words.find((w) => /^https?:\/\/|^[\w-]+(\.[\w-]+)+\//i.test(w))
+      || words.find((w) => /^@?[\w-]+\/[\w.-]+([@#]\S*)?$/.test(w));
+  if (!s) return null;
+  if (/^@[\w.-]+\//.test(s)) return { host: 'npmjs.com', kind: 'other' };
+  s = s.replace(/^git\+/, '').replace(/^(github|gh):(?!\/)/i, 'https://github.com/')
+    .replace(/^ssh:\/\/([^@/]+@)?([^:/]+)(:\d+)?\//i, 'https://$2/')
+    .replace(/^([\w-]+@)?([\w-]+(?:\.[\w-]+)+):(?!\/|\d+(\/[^/]+){2})/, 'https://$2/');
+  if (!/^[a-z][\w+.-]*:\/\//i.test(s)) s = (/^[^/]*\./.test(s) ? 'https://' : 'https://github.com/') + s;
+  const typed = s.split('/')[2];
+  let host, path;
+  try {
+    for (let pass = 0; pass < 2; pass++) { // git follows known/repo/../../evil/kit and %65vil/kit, so do we
+      const u = new URL(s);
+      host = u.hostname.toLowerCase().replace(/^www\.|\.$/g, '');
+      try { path = decodeURIComponent(u.pathname); } catch { path = u.pathname; }
+      s = 'https://' + u.host + (path = path.replace(/\/{2,}/g, '/'));
+    }
+  } catch { return null; }
+  if (!/\w\.\w/.test(host)) return null;
+  const seg = path.split('/').filter(Boolean), account = (w) => /^[a-z\d][a-z\d-]{0,38}$/i.test(w);
+  if (host.endsWith('.github.io') && account(host.slice(0, -10))) return { owner: host.slice(0, -10), repo: seg[0] || host, home: host };
+  if (host === 'api.github.com' && seg[0] === 'repos') seg.shift();
+  else if (!REPO_HOSTS.includes(host)) return { host, kind: GITHUB.test(host) ? 'github' : OTHERS.test(host) ? 'other' : looksLikeGithub(typed) ? 'fake' : 'web' };
+  const [owner = '', name = ''] = seg, repo = name.replace(/[@#].*$/, '').replace(/\.git$/i, '');
+  if (!account(owner) || PAGES.includes(owner.toLowerCase())) return { host, kind: 'github' };
+  return /^[\w.-]+$/.test(repo) && !/^\.\.?$/.test(repo) ? { owner, repo } : { owner };
+}
+
+/** 'known' or 'stranger', with the reasons. */
+function judge(f) {
+  const reasons = [];
+  if (f.followers >= RULES.followers) return { verdict: 'known', reasons };
+  if (f.age < RULES.days) reasons.push('new');
+  if (f.stars < RULES.stars && f.forks < RULES.forks) reasons.push('unknown');
+  return { verdict: reasons.length ? 'stranger' : 'known', reasons };
+}
+
+/** A hundred commits within two days, most of them with the same message: no person works like that. */
+function robot(commits) {
+  if (!Array.isArray(commits) || commits.length < 100) return null;
+  const at = commits.map((c) => Date.parse(c.commit.committer.date)), hours = (Math.max(...at) - Math.min(...at)) / 36e5;
+  const seen = {};
+  for (const c of commits) {
+    const line = c.commit.message.split('\n')[0].replace(/\(.*?\)|\[.*?\]|\d+/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    seen[line] = (seen[line] || 0) + 1;
+  }
+  const [line, times] = Object.entries(seen).sort((a, b) => b[1] - a[1])[0];
+  return hours <= 48 && times >= 60 ? { hours: Math.max(1, Math.round(hours)), line, times } : null;
+}
+/* ---- end of logic ---- */
+
+const $ = (id) => document.getElementById(id);
+let ru = /^(ru|kk|ky|be)/i.test(navigator.languages.find((l) => /^(en|ru|kk|ky|be)\b/i.test(l)));
+let last = null, turn = 0;
+
+/** Every sentence is written twice, side by side. */
+const t = (english, russian) => (ru ? russian : english);
+const num = (n) => n.toLocaleString(ru ? 'ru' : 'en');
+function count(n, one, many, ru1, ru2, ru5) {
+  const d = n % 100, u = d % 10;
+  return `${num(n)} ${ru ? (d > 10 && d < 20 ? ru5 : u === 1 ? ru1 : u > 1 && u < 5 ? ru2 : ru5) : n === 1 ? one : many}`;
+}
+const stars = (n) => count(n, 'star', 'stars', 'звезда', 'звезды', 'звёзд');
+function span(days) {
+  if (days < 1) return t('less than a day', 'меньше суток');
+  if (days < 60) return count(days, 'day', 'days', 'день', 'дня', 'дней');
+  if (days < 731) return count(Math.round(days / 30.44), 'month', 'months', 'месяц', 'месяца', 'месяцев');
+  return count(Math.floor(days / 365.25), 'year', 'years', 'год', 'года', 'лет');
+}
+const date = (iso) => new Date(iso).toLocaleDateString(ru ? 'ru' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/ г\.$/, ' года');
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+
+async function ask(path, ms = 9000) {
+  try {
+    const r = await fetch('https://api.github.com/' + path, { headers: { accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout?.(ms) });
+    const used = (r.status === 403 || r.status === 429) && r.headers.get('x-ratelimit-remaining') === '0';
+    return { status: r.status, body: r.ok ? await r.json() : null, until: used ? Number(r.headers.get('x-ratelimit-reset')) * 1000 : 0 };
+  } catch { return { status: 0 }; }
+}
+const days = (iso) => Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 864e5));
+
+async function check(text) {
+  const source = parseLink(text), mine = ++turn;
+  $('q').blur();
+  if (!source?.repo) return show(source ? { kind: source.kind || 'person', ...source } : { kind: 'empty' });
+  $('candy').className = 'candy busy'; $('go').textContent = t('Asking…', 'Спрашиваю…'); $('out').replaceChildren();
+  let { owner, repo } = source;
+  let [r, u] = await Promise.all([ask(`repos/${owner}/${repo}`), ask(`users/${owner}`)]);
+  if (r.status === 404 && source.home && repo !== source.home) r = await ask(`repos/${owner}/${repo = source.home}`);
+  const asked = `${owner}/${repo}`;
+  if (r.body && r.body.owner.login.toLowerCase() !== owner.toLowerCase()) u = await ask(`users/${owner = r.body.owner.login}`); // it has moved
+  let result;
+  if (r.until || u.until) result = { kind: 'limit', until: r.until || u.until };
+  else if (r.status === 404) result = { kind: 'missing', name: asked, gone: u.status === 404 };
+  else if (!r.body || !u.body) result = { kind: 'offline' };
+  else {
+    const b = r.body, facts = { age: days(b.created_at), stars: b.stargazers_count, forks: b.forks_count, followers: u.body.followers };
+    result = { kind: 'done', name: b.full_name, asked, created: b.created_at, ownerAge: days(u.body.created_at), alone: u.body.public_repos < 2, parent: b.parent, ...facts, ...judge(facts) };
+    if (result.verdict === 'stranger') {
+      const [commits, twins] = await Promise.all([ask(`repos/${b.full_name}/commits?per_page=100`, 4000),
+        b.parent ? {} : ask(`search/repositories?q=${encodeURIComponent(b.name + ' in:name')}&sort=stars&per_page=20`, 4000)]);
+      result.robot = robot(commits.body);
+      result.twin = twins.body?.items?.find((x) => x.name.toLowerCase() === b.name.toLowerCase() && x.stargazers_count >= 100 && x.owner.login !== b.owner.login);
+    }
+  }
+  if (mine !== turn) return;
+  if (result.name) history.replaceState(null, '', '#' + result.name);
+  show(result);
+  if ($('out').getBoundingClientRect().top > innerHeight * .55) $('candy').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+}
+
+const add = (to, tag, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; to.append(e); return e; };
+const link = (to, text, href) => { add(to, 'a', text).href = href; };
+const open = (to, name) => { add(to, 'button', name, 'link').onclick = () => { $('q').value = 'github.com/' + name; check(name); }; };
+
+function show(x) {
+  last = x;
+  const out = $('out'), stranger = x.verdict === 'stranger' || x.kind === 'fake' || x.kind === 'web';
+  out.replaceChildren();
+  $('candy').className = 'candy' + (stranger ? ' stranger' : x.verdict ? ' known' : ''); $('go').textContent = t('Check', 'Проверить');
+  const say = (title, text) => { add(out, 'h2', title); return add(out, 'p', text); };
+  switch (x.kind) {
+    case 'empty': return say(t('No link here', 'Здесь нет ссылки'), t('Copy the whole address of the project, like this: github.com/author/project.', 'Скопируй адрес проекта целиком, вот так: github.com/автор/проект.'));
+    case 'person': return say(t('This is an author, not a project', 'Это автор, а не проект'), t(`Open github.com/${x.owner}, choose the project and copy its address.`, `Открой github.com/${x.owner}, выбери проект и скопируй его адрес.`));
+    case 'github': return say(t('This is not a project', 'Это не проект'), t('Open the page of the project and copy its address, like this: github.com/author/project.', 'Открой страницу проекта и скопируй её адрес, вот так: github.com/автор/проект.'));
+    case 'other': return say(t('Only GitHub is checked here', 'Здесь проверяется только GitHub'), t(`Ask ${x.host} the same two questions yourself: how long has the project been there, and who knows it?`, `Задай ${x.host} те же два вопроса сам: давно ли проект там и кто его знает.`));
+    case 'fake': return say(t('This is not GitHub', 'Это не GitHub'), t(`${x.host} only looks like it. The real address is github.com. Don't run anything from there.`, `${x.host} только похож на него. Настоящий адрес: github.com. Ничего оттуда не запускай.`));
+    case 'web': return say(t('This is a website, not a project', 'Это сайт, а не проект'), t(`This page can't see how old ${x.host} is or who knows it. If you don't know whose it is, don't run anything from there.`, `У ${x.host} не видно ни возраста, ни знакомых. Не знаешь, чей он: ничего оттуда не запускай.`));
+    case 'missing': return say(t('GitHub has no such project', 'Такого проекта на GitHub нет'), t(`${x.name} does not open: a typo, a private project or one that is already gone. `, `${x.name} не открывается: опечатка, закрытый проект или его уже удалили. `)
+      + (x.gone ? t('The author\'s account does not open either. ', 'Аккаунт автора тоже не открывается. ') : '') + t('Traps look the same after GitHub removes them, so don\'t search for a copy elsewhere.', 'Так же выглядят ловушки, которые GitHub уже убрал, поэтому копию в другом месте не ищи.'));
+    case 'limit': return say(t('GitHub asks you to wait', 'GitHub просит подождать'), t('It answers 60 questions an hour from one address. Try again after ', 'Он отвечает на 60 вопросов в час с одного адреса. Попробуй ещё раз после ') + new Date(x.until).toLocaleTimeString(ru ? 'ru' : 'en-GB', { hour: '2-digit', minute: '2-digit' }) + '.');
+    case 'offline': return say(t('GitHub did not answer', 'GitHub не ответил'), t('Check your connection or VPN and try again. Until then, don\'t run it.', 'Проверь интернет или VPN и попробуй ещё раз. А пока не запускай.'));
+  }
+  const fresh = x.reasons.includes('new'), unknown = x.reasons.includes('unknown');
+  add(out, 'p', x.asked.toLowerCase() === x.name.toLowerCase() ? x.name : t(`${x.asked} now leads to ${x.name}`, `${x.asked} теперь ведёт на ${x.name}`), 'repo');
+  if (stranger) say(t('This is a stranger', 'Это незнакомец'), !fresh ? t('It has been around for a while, but nobody knows it.', 'Он здесь не первый день, но его никто не знает.')
+    : unknown ? t('It showed up recently and nobody knows it.', 'Он появился недавно, и его никто не знает.')
+      : t('It already has stars or forks, but it is less than a month old. Both can be faked.', 'Звёзды или форки у него уже есть, но ему меньше месяца. И то и другое накручивают.'));
+  else {
+    if (x.stars < RULES.stars && x.forks < RULES.forks) say(t('People know the author', 'Автора здесь знают'), t('Hardly anyone knows the project itself yet.', 'Сам проект пока почти никто не знает.'));
+    else say(t('People know this one', 'Его здесь знают'), '');
+    out.lastChild.textContent += t(' Known does not mean safe: an old project can be hacked, stars can be bought. Don\'t type in your wallet key here either.', ' Но знакомый не значит безопасный: старый проект могут взломать, звёзды можно купить. Ключ от кошелька не вводи и здесь.');
+  }
+  const twin = x.parent || x.twin;
+  if (stranger && twin) {
+    const p = add(out, 'p', x.parent ? t('It is a copy of ', 'Это копия проекта ') : t('There is a well-known project with the same name: ', 'Есть известный проект с таким же названием: '));
+    open(p, twin.full_name); p.append(`, ${stars(twin.stargazers_count)}. ` + t('Maybe you want that one.', 'Возможно, тебе нужен он.'));
+  }
+  const dl = add(out, 'dl');
+  const qa = (question, answer, more) => { const d = add(dl, 'div'); add(d, 'dt', question); add(add(d, 'dd', answer), 'small', more); };
+  qa(t('How long have you been here?', 'Давно ты здесь?'), cap(span(x.age)), t(`Created on ${date(x.created)}. The author's account: ${span(x.ownerAge)}.`, `Создан ${date(x.created)}. Аккаунту автора: ${span(x.ownerAge)}.`));
+  qa(t('Who knows you?', 'Кто тебя знает?'), stars(x.stars) + ', ' + count(x.forks, 'fork', 'forks', 'форк', 'форка', 'форков'),
+    t('The author has ', 'У автора ') + count(x.followers, 'follower', 'followers', 'подписчик', 'подписчика', 'подписчиков') + (x.alone ? t(' and nothing else here.', ' и больше ничего нет.') : '.'));
+  if (x.robot) {
+    const { line, times } = x.robot, took = count(x.robot.hours, 'hour', 'hours', 'час', 'часа', 'часов');
+    qa(t('Who keeps updating you?', 'Кто тебя обновляет?'), t('Looks like a robot', 'Похоже, робот'),
+      t(`The last 100 changes took ${took}, and ${times} of them are almost the same: “${line}”. Fresh updates prove nothing here.`,
+        `Последние 100 изменений заняли ${took}, и ${times} из них почти одинаковые: «${line}». Свежие обновления здесь ничего не доказывают.`));
+  }
+  if (stranger) {
+    const ul = add(out, 'ul');
+    add(ul, 'li', t('Find out who the author is. Does an official site, or someone you know, link to this project?', 'Выясни, кто автор. Ссылается ли на этот проект официальный сайт или кто-то, кого ты знаешь?'));
+    add(ul, 'li', t('Until then, don\'t run it and don\'t let your AI agent run it.', 'Пока не выяснил, не запускай сам и не давай запускать ИИ-агенту.'));
+    add(ul, 'li', t('Don\'t type in a wallet key or seed phrase, and don\'t send any money.', 'Не вводи ключ или сид-фразу от кошелька и не отправляй деньги.'));
+    add(out, 'p', t('A stranger is not always a crook. Honest small projects have few stars too.', 'Незнакомец не значит мошенник: у честных маленьких проектов тоже мало звёзд.'));
+  }
+  const acts = add(out, 'div', '', 'acts');
+  link(acts, t('Report it to GitHub', 'Пожаловаться в GitHub'), 'https://github.com/contact/report-content?content_url=' + encodeURIComponent('https://github.com/' + x.name) + '&report=' + x.name.split('/')[0] + '+%28user%29');
+  const copy = add(acts, 'button', t('Copy a link to this check', 'Скопировать ссылку на проверку'), 'link');
+  copy.onclick = () => navigator.clipboard.writeText(location.href).then(() => { copy.textContent = t('Link copied', 'Ссылка скопирована'); }, () => { copy.textContent = location.href; });
+  link(acts, t('GitHub\'s own data', 'Данные самого GitHub'), 'https://api.github.com/repos/' + x.name);
+}
+
+function speak() {
+  document.documentElement.lang = t('en', 'ru');
+  document.title = t('No Candy: check a GitHub repository before you run it', 'No Candy: проверь репозиторий, прежде чем запускать');
+  for (const e of document.querySelectorAll('[data-ru]')) { e.dataset.en ??= e.textContent; e.textContent = t(e.dataset.en, e.dataset.ru); }
+  $('lang').textContent = t('По-русски', 'English'); $('lang').lang = t('ru', 'en');
+  if (last) show(last);
+}
+
+$('f').onsubmit = (e) => { e.preventDefault(); check($('q').value); };
+$('q').onfocus = () => $('q').select();
+$('q').onpaste = () => setTimeout(() => { const s = parseLink($('q').value); if (s?.repo || s?.host) check($('q').value); });
+for (const b of document.querySelectorAll('[data-try]')) b.onclick = () => { $('q').value = 'github.com/' + b.dataset.try; check(b.dataset.try); };
+$('lang').onclick = () => { ru = !ru; speak(); };
+speak();
+(onhashchange = () => { const name = location.hash.slice(1); if (name.includes('/')) { $('q').value = 'github.com/' + name; check(name); } })();
+</script>
+</body>
+</html>
