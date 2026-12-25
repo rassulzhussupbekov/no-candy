@@ -1,0 +1,17 @@
+{
+  "about": "25 December 2026. How many public repositories fell into each class. Counts only, no names. Values are the lower edge of the class: age 0 (under 30 days) or 30, stars 0 (under 10) or 10, forks 0, 1 (one or two) or 3, author followers 0 (under 100) or 100. Ordinary: not picked as traps and not checked one by one. Traps were picked by what the repository does or asks for, never by age, stars or forks alone; about 7 in 100 of the password-protected archives are probably honest. A few repositories are in two groups.",
+  "columns": ["age", "stars", "forks", "followers", "repositories"],
+  "ordinary": {
+    "popular and recommended": [[0,10,3,0,5],[0,10,3,100,2],[30,0,0,0,59],[30,0,0,100,16],[30,0,1,0,31],[30,0,1,100,42],[30,0,3,0,25],[30,0,3,100,43],[30,10,0,0,28],[30,10,0,100,5],[30,10,1,0,66],[30,10,1,100,28],[30,10,3,0,992],[30,10,3,100,2179]],
+    "MCP servers from a popular list": [[0,0,0,0,3],[30,0,0,0,157],[30,0,0,100,2],[30,0,1,0,72],[30,0,1,100,1],[30,0,3,0,16],[30,0,3,100,1],[30,10,0,0,9],[30,10,1,0,15],[30,10,3,0,73],[30,10,3,100,30]],
+    "younger than 30 days, 100+ stars, has forks": [[0,10,1,0,126],[0,10,1,100,27],[0,10,3,0,1367],[0,10,3,100,604]],
+    "random npm packages": [[0,0,0,0,19],[0,0,0,100,2],[0,0,1,0,1],[0,0,1,100,1],[30,0,0,0,549],[30,0,0,100,60],[30,0,1,0,79],[30,0,1,100,22],[30,0,3,0,33],[30,0,3,100,5],[30,10,0,0,12],[30,10,0,100,4],[30,10,1,0,23],[30,10,1,100,10],[30,10,3,0,84],[30,10,3,100,125]],
+    "random GitHub repositories": [[0,0,0,0,25],[30,0,0,0,892],[30,0,0,100,15],[30,0,1,0,27],[30,0,1,100,4],[30,0,3,0,1],[30,0,3,100,2],[30,10,0,0,2],[30,10,3,0,3],[30,10,3,100,3]]
+  },
+  "traps": {
+    "job test tasks with a backdoor": [[0,0,0,0,1],[30,0,0,0,201],[30,0,0,100,6],[30,0,1,0,9],[30,0,1,100,1],[30,0,3,0,3]],
+    "trading bots that take the deposit": [[30,0,0,0,28],[30,0,0,100,1],[30,0,1,0,5],[30,0,3,0,1],[30,0,3,100,1],[30,10,0,0,1],[30,10,1,0,1]],
+    "password-protected archives": [[0,0,0,0,747],[0,0,1,0,76],[0,10,0,0,80],[0,10,1,0,2],[0,10,3,0,2],[30,0,0,0,1019],[30,0,0,100,3],[30,0,1,0,155],[30,0,1,100,2],[30,0,3,0,11],[30,10,0,0,51],[30,10,1,0,4],[30,10,3,0,2]],
+    "pages that ask to paste a PowerShell command": [[0,10,0,0,2346],[0,10,1,0,27],[0,10,3,0,4],[30,10,0,0,184]]
+  }
+}

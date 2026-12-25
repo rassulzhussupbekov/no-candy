@@ -7,7 +7,7 @@
 Coding agents install things for you: they clone repositories, add skills, run scripts. No Candy steps in right before that and asks the two questions you would ask any stranger:
 
 1. **How long have you been here?** Created less than 30 days ago: stranger.
-2. **Who knows you?** Fewer than 10 stars and fewer than 3 forks: stranger.
+2. **Who knows you?** Fewer than 10 stars and fewer than 3 forks: stranger. Stars without a single fork don't count: they are easy to buy.
 
 Someone with 100 followers is known, even if the repository is brand new. Known sources pass without a word. For a stranger, your agent stops and asks you:
 
@@ -34,7 +34,26 @@ In August 2026 we confirmed 44 scam repositories by hand. The 31 that were still
 
 \* Our search only looked at young repositories, so this number is high by design. The second row is the honest test: scams grow old too, but nobody gets to know them.
 
-You need both questions. One of the December fakes had 70 stars on the day it was created: only its age gives it away. The August scams are almost five months old: only their obscurity does.
+You need both questions. The August scams are almost five months old: only their obscurity gives them away. 35 of the traps below had both stars and forks: only their age did.
+
+### Tested on 13,170 repositories
+
+On 25 December 2026 we ran the rules over popular projects, new ones, random ones, traps made by others and the network above. The counts, without names, are in [`december-2026-wide.json`](test/data/december-2026-wide.json).
+
+| | Repositories | No Candy asks about |
+|---|---|---|
+| Popular and recommended: top of npm, PyPI and skills.sh, awesome lists, Anthropic's plugin directory | 3,521 | 123 (3.5%) |
+| Younger than 30 days, but with 100 stars and some forks | 2,124 | 1,493 (70%) |
+| MCP servers from a popular list | 379 | 241 (64%) |
+| Random npm packages | 1,029 | 660 (64%) |
+| Random GitHub repositories | 974 | 946 (97%) |
+| Traps: job test tasks with a backdoor, trading bots that take your deposit, password-protected archives, pages that ask you to paste a PowerShell command | 4,974 | **4,938 (99.3%)** |
+
+36 traps got through: 14 sit in accounts with 100 followers or more, the other 22 have forks.
+
+Up to version 0.1.3 stars counted even without forks. It stopped 94.5% of these traps, but a month later, when they are no longer new, it would have stopped only 45%. One campaign had 1,870 repositories with about 300 stars each on average, and 1,866 of them did not have a single fork. Real projects look different: of those with 100 stars, normally at most 3 in 100 have no forks. So now stars count only if somebody has forked the project, and a month from now No Candy would still stop 98.6% of the same traps.
+
+We changed the rule after seeing these numbers, so they are not an independent test of it. And about 7 in 100 of the password-protected archives are probably honest.
 
 ## Install
 
@@ -87,14 +106,14 @@ We collect nothing and have no server. The owner and repository name from the co
 
 ## What it will miss
 
-- **A hacked old project.** It has age and stars. This tool will wave it through.
-- **Patience and money.** Stars and followers can be bought, and a scammer can wait. No Candy raises the price, that is all.
+- **A hacked old project.** It has age, stars and forks. This tool will wave it through.
+- **Patience and money.** Stars, forks and followers can be bought, and a scammer can wait. No Candy raises the price, that is all.
 - **Other hosts.** GitLab, Bitbucket, gists and private servers pass without a check.
 - **Hidden sources.** A link inside a variable or a downloaded script is not seen.
 - **The project you are in.** Its owner is not treated as a stranger, so that your own new repositories don't set it off.
 - **An agent set on getting around it.** This is a question at the door, not a wall.
 
-It also asks about honest small projects. About nine in ten GitHub repositories tagged `agent-skills` have fewer than 10 stars. A stranger is not a criminal, just someone you should look at before saying yes. Popular ones rarely trigger it: of 871 with more than 300 stars, 33 were younger than 30 days (23 December 2026).
+It also asks about honest small projects. About nine in ten GitHub repositories tagged `agent-skills` have fewer than 10 stars. A stranger is not a criminal, just someone you should look at before saying yes. Popular ones rarely trigger it: 3.5% in the table above.
 
 ## Settings
 

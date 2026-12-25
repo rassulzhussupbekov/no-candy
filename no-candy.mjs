@@ -10,7 +10,7 @@ import { join } from 'node:path';
 export const RULES = {
   days: Number(process.env.NO_CANDY_DAYS) || 30, // younger than this is "new"
   stars: Number(process.env.NO_CANDY_STARS) || 10, // fewer stars than this...
-  forks: 3, // ...and fewer forks than this means nobody uses it
+  forks: 3, // ...and fewer forks than this means nobody uses it; without a single fork stars do not count
   followers: 100, // an owner with this many followers is known
 };
 
@@ -227,12 +227,15 @@ export async function look({ owner, repo }, { fetcher = fetch, now = Date.now() 
 
 // ---------------------------------------------------------------- deciding
 
+/** Does anybody use it? Stars without a single fork do not count: stars are easy to buy. */
+const used = (f, rules) => f.forks >= rules.forks || (f.stars >= rules.stars && f.forks > 0);
+
 /** 'known' or 'stranger', with the reasons. */
 export function judge(facts, rules = RULES) {
   const reasons = [];
   if (facts.followers >= rules.followers) return { verdict: 'known', reasons };
   if (facts.age < rules.days) reasons.push('new');
-  if (facts.stars < rules.stars && facts.forks < rules.forks) reasons.push('unknown');
+  if (!used(facts, rules)) reasons.push('unknown');
   return { verdict: reasons.length ? 'stranger' : 'known', reasons };
 }
 
@@ -252,6 +255,7 @@ const span = (d, ru) => {
 /** One line of facts a person can check. */
 export function describe(f, ru = RU) {
   const parts = [span(f.age, ru), ru ? pluralRu(f.stars, 'звезда', 'звезды', 'звёзд') : `${f.stars} star${f.stars === 1 ? '' : 's'}`];
+  if (f.stars >= RULES.stars && f.forks === 0) parts[1] += ru ? ' и ни одного форка' : ' and not one fork';
   if (f.ownerRepos !== null && f.ownerRepos <= 1) parts.push(ru ? 'у автора больше ничего нет' : 'its author has nothing else here');
   else parts.push(ru ? pluralRu(f.followers, 'подписчик', 'подписчика', 'подписчиков') + ' у автора' : `author has ${f.followers} follower${f.followers === 1 ? '' : 's'}`);
   return parts.join(', ');

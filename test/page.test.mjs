@@ -12,7 +12,7 @@ const page = new Function(between('<script>', '/* ---- end of logic ---- */') + 
 
 test('the page has the same rules', () => {
   assert.deepEqual(page.RULES, RULES);
-  for (const followers of [0, 99, 100]) for (const age of [0, 29, 30, 900]) for (const stars of [0, 9, 10]) for (const forks of [0, 2, 3]) {
+  for (const followers of [0, 99, 100]) for (const age of [0, 29, 30, 900]) for (const stars of [0, 9, 10, 400]) for (const forks of [0, 1, 2, 3]) {
     const facts = { followers, age, stars, forks };
     assert.deepEqual(page.judge(facts), judge(facts), JSON.stringify(facts));
   }

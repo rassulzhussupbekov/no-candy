@@ -147,9 +147,30 @@ test('uses only the token you gave it', async () => {
 
 test('lets known sources through', () => {
   assert.equal(judge({ age: 400, stars: 5000, forks: 300, followers: 2 }).verdict, 'known');
-  assert.equal(judge({ age: 400, stars: 10, forks: 0, followers: 0 }).verdict, 'known');
+  assert.equal(judge({ age: 400, stars: 10, forks: 1, followers: 0 }).verdict, 'known');
+  assert.equal(judge({ age: 400, stars: 0, forks: 3, followers: 0 }).verdict, 'known');
   assert.equal(judge({ age: 1, stars: 0, forks: 0, followers: 40000 }).verdict, 'known'); // a well-known owner's new repository
   assert.equal(judge({ age: 1, stars: 900, forks: 80, followers: 3 }).verdict, 'stranger'); // instant fame proves nothing
+});
+
+test('stars without a single fork do not count', () => {
+  const f = { age: 45, stars: 398, forks: 0, followers: 0, ownerRepos: 1 };
+  assert.deepEqual(judge(f), { verdict: 'stranger', reasons: ['unknown'] });
+  assert.equal(judge({ ...f, followers: 100 }).verdict, 'known');
+  assert.equal(describe(f, false), 'created 45 days ago, 398 stars and not one fork, its author has nothing else here');
+  assert.equal(describe(f, true), 'создан 45 дней назад, 398 звёзд и ни одного форка, у автора больше ничего нет');
+});
+
+test('asks little about popular projects and stops nearly all traps (25 December 2026)', () => {
+  const data = JSON.parse(readFileSync(new URL('./data/december-2026-wide.json', import.meta.url), 'utf8'));
+  const count = (rows, ask) => rows.reduce((n, [age, stars, forks, followers, k]) => n + (ask({ age, stars, forks, followers }) ? k : 0), 0);
+  const stops = (f) => judge(f).verdict === 'stranger', all = () => true;
+  const before = (f) => f.followers < 100 && (f.age < 30 || (f.stars < 10 && f.forks < 3)); // the rule of 0.1.3
+  const popular = data.ordinary['popular and recommended'], traps = Object.values(data.traps).flat();
+  assert.deepEqual([count(popular, all), count(popular, before), count(popular, stops)], [3521, 95, 123]);
+  assert.deepEqual([count(traps, all), count(traps, before), count(traps, stops)], [4974, 4702, 4938]);
+  const later = (rows, ask) => count(rows, (f) => ask({ ...f, age: f.age + 30 })); // the same traps a month older
+  assert.deepEqual([later(traps, before), later(traps, stops)], [2241, 4903]);
 });
 
 test('hook asks about a stranger and says why', async () => {

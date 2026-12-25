@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>No Candy: check a GitHub repository before you run it</title>
 <!-- Nothing here talks to anyone but api.github.com. test/page.test.mjs checks the two hashes. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y4RdhnfHptXo5MTyd8eHZm8Yz+P8KSEwr/IMkW/cAho='; style-src 'sha256-xC3sDDBnJKxKvC+Icc4/7VTZnB0PJ/0W+r8lOIjpHMM='; connect-src https://api.github.com; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IxgLEDEyUyYyqAk2FXJfrUWF8BAlmPfz3E9EzLmXMsI='; style-src 'sha256-xC3sDDBnJKxKvC+Icc4/7VTZnB0PJ/0W+r8lOIjpHMM='; connect-src https://api.github.com; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Paste a link to a GitHub repository. See how long it has been around and who knows it, before you or your AI agent runs anything from it.">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
@@ -101,9 +101,9 @@ footer.in{color:var(--soft);padding-bottom:1.6rem}
 <h2 data-ru="Пять правил, чтобы не попасться">Five rules that keep you out of traps</h2>
 <ul>
 <li><b data-ru="Спроси, давно ли он здесь.">Ask how long it has been around.</b> <span data-ru="Проекту меньше месяца, а автора ты не знаешь: не запускай. На странице проекта GitHub дату создания не показывает, а даты коммитов подделывают. Поэтому спрашивай здесь.">Younger than a month and you don't know the author: don't run it. GitHub does not show the creation date on the project's page, and commit dates can be faked. So ask here.</span></li>
-<li><b data-ru="Спроси, кто его знает.">Ask who knows it.</b> <span data-ru="Меньше 10 звёзд и 3 форков: сначала выясни, кто автор. Эти два вопроса остановили бы все 189 репозиториев мошеннической сети, которую мы разобрали в декабре 2026 года.">Fewer than 10 stars and 3 forks: find out who the author is first. These two questions would have stopped all 189 repositories of the scam network we took apart in December 2026.</span></li>
+<li><b data-ru="Спроси, кто его знает.">Ask who knows it.</b> <span data-ru="Меньше 10 звёзд и 3 форков (копий, которые завели себе другие люди): сначала выясни, кто автор. Эти два вопроса остановили бы все 189 репозиториев мошеннической сети, которую мы разобрали в декабре 2026 года.">Fewer than 10 stars and 3 forks (copies other people made for themselves): find out who the author is first. These two questions would have stopped all 189 repositories of the scam network we took apart in December 2026.</span></li>
 <li><b data-ru="Не вводи ключ от кошелька и не плати вперёд.">Never type in your wallet key and never pay first.</b> <span data-ru="Этого добивались 175 из тех 189: ключа для «торгового бота» или депозита на его запуск.">175 of those 189 wanted one or the other: a key for a “trading bot” or a deposit to start it.</span></li>
-<li><b data-ru="Не верь звёздам и свежим обновлениям.">Don't trust stars or fresh updates.</b> <span data-ru="Одна ловушка меньше чем за неделю набрала 1032 звезды. А в той сети робот обновлял 73 репозитория примерно раз в минуту.">One trap collected 1,032 stars in less than a week. In that network, a robot updated 73 repositories about once a minute.</span></li>
+<li><b data-ru="Не верь звёздам и свежим обновлениям.">Don't trust stars or fresh updates.</b> <span data-ru="Сотни звёзд и ни одного форка: скорее всего, звёзды куплены. Обычно таких не больше 3 из 100 проектов со 100 звёздами, а среди созданных в декабре 2026 года их 60 из 100. Обновления тоже подделывают: в той сети робот обновлял 73 репозитория примерно раз в минуту.">Hundreds of stars and not one fork: the stars are most likely bought. Normally that is at most 3 in 100 of the projects with 100 stars; of those created in December 2026 it is 60 in 100. Updates are faked too: in that network a robot updated 73 repositories about once a minute.</span></li>
 <li><b data-ru="Скилл для ИИ-агента проверяй как программу.">Treat a skill for your AI agent as a program.</b> <span data-ru="Он работает с твоими правами. Требует сразу запустить скрипт: удаляй.">It runs with your rights. If it wants a script run right away, delete it.</span></li>
 </ul>
 </div></section>
@@ -178,12 +178,15 @@ function parseLink(text) {
   return /^[\w.-]+$/.test(repo) && !/^\.\.?$/.test(repo) ? { owner, repo } : { owner };
 }
 
+/** Does anybody use it? Stars without a single fork do not count: stars are easy to buy. */
+const used = (f) => f.forks >= RULES.forks || (f.stars >= RULES.stars && f.forks > 0);
+
 /** 'known' or 'stranger', with the reasons. */
 function judge(f) {
   const reasons = [];
   if (f.followers >= RULES.followers) return { verdict: 'known', reasons };
   if (f.age < RULES.days) reasons.push('new');
-  if (f.stars < RULES.stars && f.forks < RULES.forks) reasons.push('unknown');
+  if (!used(f)) reasons.push('unknown');
   return { verdict: reasons.length ? 'stranger' : 'known', reasons };
 }
 
@@ -225,8 +228,8 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 async function ask(path, ms = 9000) {
   try {
     const r = await fetch('https://api.github.com/' + path, { headers: { accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout?.(ms) });
-    const used = (r.status === 403 || r.status === 429) && r.headers.get('x-ratelimit-remaining') === '0';
-    return { status: r.status, body: r.ok ? await r.json() : null, until: used ? Number(r.headers.get('x-ratelimit-reset')) * 1000 : 0 };
+    const spent = (r.status === 403 || r.status === 429) && r.headers.get('x-ratelimit-remaining') === '0';
+    return { status: r.status, body: r.ok ? await r.json() : null, until: spent ? Number(r.headers.get('x-ratelimit-reset')) * 1000 : 0 };
   } catch { return { status: 0 }; }
 }
 const days = (iso) => Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 864e5));
@@ -288,13 +291,17 @@ function show(x) {
   }
   const fresh = x.reasons.includes('new'), unknown = x.reasons.includes('unknown');
   add(out, 'p', x.asked.toLowerCase() === x.name.toLowerCase() ? x.name : t(`${x.asked} now leads to ${x.name}`, `${x.asked} теперь ведёт на ${x.name}`), 'repo');
-  if (stranger) say(t('This is a stranger', 'Это незнакомец'), !fresh ? t('It has been around for a while, but nobody knows it.', 'Он здесь не первый день, но его никто не знает.')
+  const bought = x.stars >= RULES.stars && !x.forks;
+  if (stranger && bought) say(t('This is a stranger', 'Это незнакомец'), t(`It has ${stars(x.stars)} and not one fork. `, `У него ${stars(x.stars)} и ни одного форка. `)
+    + (x.stars < 100 ? t('Stars are easy to buy, so stars alone are not enough.', 'Звёзды легко купить, поэтому одних звёзд мало.') : t('Normally that happens to three projects in a hundred at most, so the stars look bought.', 'Обычно таких проектов не больше трёх из ста, поэтому похоже, что звёзды куплены.'))
+    + (fresh ? t(' And it is less than a month old.', ' К тому же ему меньше месяца.') : ''));
+  else if (stranger) say(t('This is a stranger', 'Это незнакомец'), !fresh ? t('It has been around for a while, but nobody knows it.', 'Он здесь не первый день, но его никто не знает.')
     : unknown ? t('It showed up recently and nobody knows it.', 'Он появился недавно, и его никто не знает.')
       : t('It already has stars or forks, but it is less than a month old. Both can be faked.', 'Звёзды или форки у него уже есть, но ему меньше месяца. И то и другое накручивают.'));
   else {
-    if (x.stars < RULES.stars && x.forks < RULES.forks) say(t('People know the author', 'Автора здесь знают'), t('Hardly anyone knows the project itself yet.', 'Сам проект пока почти никто не знает.'));
+    if (!used(x)) say(t('People know the author', 'Автора здесь знают'), bought ? t(`The project itself has ${stars(x.stars)} and not one fork.`, `У самого проекта ${stars(x.stars)} и ни одного форка.`) : t('Hardly anyone knows the project itself yet.', 'Сам проект пока почти никто не знает.'));
     else say(t('People know this one', 'Его здесь знают'), '');
-    out.lastChild.textContent += t(' Known does not mean safe: an old project can be hacked, stars can be bought. Don\'t type in your wallet key here either.', ' Но знакомый не значит безопасный: старый проект могут взломать, звёзды можно купить. Ключ от кошелька не вводи и здесь.');
+    out.lastChild.textContent += t(' Known does not mean safe: an old project can be hacked, stars and forks can be bought. Don\'t type in your wallet key here either.', ' Но знакомый не значит безопасный: старый проект могут взломать, звёзды и форки можно купить. Ключ от кошелька не вводи и здесь.');
   }
   const twin = x.parent || x.twin;
   if (stranger && twin) {
@@ -317,8 +324,9 @@ function show(x) {
     add(ul, 'li', t('Find out who the author is. Does an official site, or someone you know, link to this project?', 'Выясни, кто автор. Ссылается ли на этот проект официальный сайт или кто-то, кого ты знаешь?'));
     add(ul, 'li', t('Until then, don\'t run it and don\'t let your AI agent run it.', 'Пока не выяснил, не запускай сам и не давай запускать ИИ-агенту.'));
     add(ul, 'li', t('Don\'t type in a wallet key or seed phrase, and don\'t send any money.', 'Не вводи ключ или сид-фразу от кошелька и не отправляй деньги.'));
-    add(out, 'p', t('A stranger is not always a crook. Honest small projects have few stars too. But if it wants your wallet key or money up front, treat it as a trap and report it.',
-      'Незнакомец не значит мошенник: у честных маленьких проектов тоже мало звёзд. Но если он хочет ключ от кошелька или деньги вперёд, считай его ловушкой и пожалуйся.'));
+    add(out, 'p', (bought ? t('A stranger is not always a crook. An honest project can have no forks too.', 'Незнакомец не значит мошенник: форков может не быть и у честного проекта.')
+      : t('A stranger is not always a crook. Honest small projects have few stars too.', 'Незнакомец не значит мошенник: у честных маленьких проектов тоже мало звёзд.'))
+      + t(' But if it wants your wallet key or money up front, treat it as a trap and report it.', ' Но если он хочет ключ от кошелька или деньги вперёд, считай его ловушкой и пожалуйся.'));
   }
   const acts = add(out, 'div', '', 'acts');
   link(acts, t('Report it to GitHub', 'Пожаловаться в GitHub'), 'https://github.com/contact/report-content?content_url=' + encodeURIComponent('https://github.com/' + x.name) + '&report=' + x.name.split('/')[0] + '+%28user%29');
